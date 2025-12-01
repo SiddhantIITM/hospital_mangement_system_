@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Update Appointment - HMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4>Patient Name: {{ appointment.patient.fullname }}, Department: {{ appointment.doctor.department.name if appointment.doctor.department else appointment.doctor.specialization }}</h4>
+            <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Update Patient History</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('doctor.update_appointment', appointment_id=appointment.id) }}">
+                        <!-- Appointment Status -->
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Appointment Status <span class="text-danger">*</span></label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="Booked" {% if appointment.status == 'Booked' %}selected{% endif %}>Booked</option>
+                                <option value="Completed" {% if appointment.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                <option value="Cancelled" {% if appointment.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </div>
+
+                        <!-- Treatment Details (shown when status is Completed) -->
+                        <div id="treatment-section">
+                            <h5 class="mt-4 mb-3">Treatment Details</h5>
+
+                            <div class="mb-3">
+                                <label for="visit_type" class="form-label">Visit Type</label>
+                                <select class="form-select" id="visit_type" name="visit_type">
+                                    <option value="">Select Visit Type</option>
+                                    <option value="In-person" {% if treatment and treatment.visit_type == 'In-person' %}selected{% endif %}>In-person</option>
+                                    <option value="Online" {% if treatment and treatment.visit_type == 'Online' %}selected{% endif %}>Online</option>
+                                    <option value="Follow-up" {% if treatment and treatment.visit_type == 'Follow-up' %}selected{% endif %}>Follow-up</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="tests_done" class="form-label">Test Done</label>
+                                <input type="text" class="form-control" id="tests_done" name="tests_done" value="{{ treatment.tests_done if treatment else '' }}" placeholder="e.g., ECG, Blood Test">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="diagnosis" class="form-label">Diagnosis <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="diagnosis" name="diagnosis" rows="3" required placeholder="Enter diagnosis">{{ treatment.diagnosis if treatment else '' }}</textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="prescription" class="form-label">Prescription</label>
+                                <textarea class="form-control" id="prescription" name="prescription" rows="3" placeholder="Enter prescription">{{ treatment.prescription if treatment else '' }}</textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="medicines" class="form-label">Medicines</label>
+                                <textarea class="form-control" id="medicines" name="medicines" rows="4" placeholder="Enter medicines (one per line, format: Medicine Name Dosage, e.g., Medicine 1 1-0-1)">{{ treatment.medicines if treatment else '' }}</textarea>
+                                <small class="text-muted">Format: Medicine Name Dosage (e.g., Medicine 1 1-0-1, Medicine 2 0-1-1)</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="Additional notes">{{ treatment.notes if treatment else '' }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Save
+                            </button>
+                            <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <p class="text-muted mt-3"><small>Note: Students can add/remove fields based on what they want to show as patient's history.</small></p>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Show/hide treatment section based on status
+    document.getElementById('status').addEventListener('change', function() {
+        const treatmentSection = document.getElementById('treatment-section');
+        if (this.value === 'Completed') {
+            treatmentSection.style.display = 'block';
+            // Make diagnosis required when status is Completed
+            document.getElementById('diagnosis').required = true;
+        } else {
+            treatmentSection.style.display = 'block'; // Keep visible but make fields optional
+            document.getElementById('diagnosis').required = false;
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}
+

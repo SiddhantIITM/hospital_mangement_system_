@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Search - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">Search</h1>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('patient.search') }}" class="row g-3">
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" name="q" value="{{ query }}" placeholder="Search doctor, specialization..." required>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select" name="type">
+                                <option value="all" {% if search_type == 'all' %}selected{% endif %}>All</option>
+                                <option value="doctor" {% if search_type == 'doctor' %}selected{% endif %}>Doctors</option>
+                                <option value="department" {% if search_type == 'department' %}selected{% endif %}>Departments</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if query %}
+    <div class="row">
+        <!-- Doctors Results -->
+        {% if results.doctors %}
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Doctors ({{ results.doctors|length }})</div>
+                <div class="card-body">
+                    {% for doctor in results.doctors %}
+                    <div class="card doctor-card mb-2">
+                        <div class="card-body">
+                            <h6 class="card-title">Dr. {{ doctor.fullname }}</h6>
+                            <p class="card-text">
+                                <small class="text-muted">{{ doctor.specialization or 'N/A' }}</small><br>
+                                <small>{{ doctor.department.name if doctor.department else 'N/A' }}</small>
+                            </p>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('patient.doctor_availability', doctor_id=doctor.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-calendar-check"></i> Check Availability
+                                </a>
+                                <a href="{{ url_for('patient.doctor_details', doctor_id=doctor.id) }}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Departments Results -->
+        {% if results.departments %}
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Departments ({{ results.departments|length }})</div>
+                <div class="card-body">
+                    {% for dept in results.departments %}
+                    <div class="card department-card mb-2">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ dept.name }}</h6>
+                            <p class="card-text">
+                                <small class="text-muted">{{ dept.description[:100] if dept.description else 'No description' }}...</small>
+                            </p>
+                            <a href="{{ url_for('patient.department_details', department_id=dept.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not results.doctors and not results.departments %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No results found for "{{ query }}"
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

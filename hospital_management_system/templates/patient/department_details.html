@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Department: {{ department.name }} - HMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">Department of {{ department.name }}</h1>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('patient.history') }}" class="btn btn-outline-info btn-sm">History</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Overview</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ department.description or 'No description available for this department.' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Doctors' List</h5>
+                </div>
+                <div class="card-body">
+                    {% if doctors %}
+                        <div class="row">
+                            {% for doctor in doctors %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card doctor-card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Dr. {{ doctor.fullname }}</h6>
+                                        <p class="card-text">
+                                            <small class="text-muted">{{ doctor.qualifications or 'N/A' }}</small><br>
+                                            <small>{{ doctor.specialization or 'N/A' }}</small><br>
+                                            <small>{{ doctor.experience_years }} Years Experience</small>
+                                        </p>
+                                        <div class="d-flex gap-2">
+                                            <a href="{{ url_for('patient.doctor_availability', doctor_id=doctor.id) }}" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-calendar-check"></i> Check Availability
+                                            </a>
+                                            <a href="{{ url_for('patient.doctor_details', doctor_id=doctor.id) }}" class="btn btn-sm btn-outline-info">
+                                                <i class="bi bi-eye"></i> View Details
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No doctors available in this department.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

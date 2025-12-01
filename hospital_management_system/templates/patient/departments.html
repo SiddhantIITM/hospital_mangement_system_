@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Departments - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">Departments</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for dept in departments %}
+        <div class="col-md-4 mb-4">
+            <div class="card department-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ dept.name }}</h5>
+                    <p class="card-text">{{ dept.description or 'No description available.' }}</p>
+                    <a href="{{ url_for('patient.department_details', department_id=dept.id) }}" class="btn btn-primary">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

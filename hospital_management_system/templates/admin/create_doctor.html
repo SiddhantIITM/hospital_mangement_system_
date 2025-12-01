@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Create Doctor - HMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Add a new Doctor</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('admin.create_doctor') }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="fullname" class="form-label">Fullname <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="fullname" name="fullname" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="department_id" class="form-label">Specialization/Department</label>
+                            <select class="form-select" id="department_id" name="department_id">
+                                <option value="">Select Department</option>
+                                {% for dept in departments %}
+                                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="specialization" class="form-label">Specialization</label>
+                            <input type="text" class="form-control" id="specialization" name="specialization" placeholder="e.g., Cardiologist, Oncologist">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="experience_years" class="form-label">Experience (years)</label>
+                            <input type="number" class="form-control" id="experience_years" name="experience_years" min="0" value="0">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="qualifications" class="form-label">Qualifications</label>
+                            <input type="text" class="form-control" id="qualifications" name="qualifications" placeholder="e.g., MBBS, DM - Medical Oncology">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="bio" class="form-label">Bio/Description</label>
+                            <textarea class="form-control" id="bio" name="bio" rows="3" placeholder="Doctor's experience and description"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="contact_number" class="form-label">Contact Number</label>
+                            <input type="tel" class="form-control" id="contact_number" name="contact_number">
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Create
+                            </button>
+                            <a href="{{ url_for('admin.doctors') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <p class="text-muted mt-3"><small>Note: Edit form will also be very similar to this. Students can add more fields if required.</small></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

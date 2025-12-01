@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}View Appointment - HMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{{ url_for('admin.appointments') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Appointment Details</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th>Appointment ID</th>
+                            <td>{{ appointment.id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Patient Name</th>
+                            <td>{{ appointment.patient.fullname }}</td>
+                        </tr>
+                        <tr>
+                            <th>Doctor Name</th>
+                            <td>Dr. {{ appointment.doctor.fullname }}</td>
+                        </tr>
+                        <tr>
+                            <th>Department</th>
+                            <td>{{ appointment.doctor.department.name if appointment.doctor.department else appointment.doctor.specialization }}</td>
+                        </tr>
+                        <tr>
+                            <th>Date</th>
+                            <td>{{ appointment.appointment_date.strftime('%d/%m/%Y') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Time</th>
+                            <td>{{ appointment.appointment_time.strftime('%I:%M %p') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Status</th>
+                            <td>
+                                <span class="badge status-badge status-{{ appointment.status.lower() }}">
+                                    {{ appointment.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% if appointment.treatment %}
+                        <tr>
+                            <th>Visit Type</th>
+                            <td>{{ appointment.treatment.visit_type or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Tests Done</th>
+                            <td>{{ appointment.treatment.tests_done or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Diagnosis</th>
+                            <td>{{ appointment.treatment.diagnosis or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Prescription</th>
+                            <td>{{ appointment.treatment.prescription or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Medicines</th>
+                            <td>{{ appointment.treatment.medicines or 'N/A' }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient History -->
+    {% if patient_history %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Patient History with Dr. {{ appointment.doctor.fullname }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover history-table">
+                            <thead>
+                                <tr>
+                                    <th>Visit No.</th>
+                                    <th>Visit Type</th>
+                                    <th>Tests Done</th>
+                                    <th>Diagnosis</th>
+                                    <th>Prescription</th>
+                                    <th>Medicines</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for apt in patient_history %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ apt.treatment.visit_type if apt.treatment else 'N/A' }}</td>
+                                    <td>{{ apt.treatment.tests_done if apt.treatment and apt.treatment.tests_done else 'N/A' }}</td>
+                                    <td>{{ apt.treatment.diagnosis if apt.treatment and apt.treatment.diagnosis else 'N/A' }}</td>
+                                    <td>{{ apt.treatment.prescription if apt.treatment and apt.treatment.prescription else 'N/A' }}</td>
+                                    <td>{{ apt.treatment.medicines if apt.treatment and apt.treatment.medicines else 'N/A' }}</td>
+                                    <td>{{ apt.appointment_date.strftime('%d/%m/%Y') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

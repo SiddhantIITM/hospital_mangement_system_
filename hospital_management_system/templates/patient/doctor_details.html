@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Dr. {{ doctor.fullname }} - HMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">Dr. {{ doctor.fullname }}</h1>
+            <a href="{{ url_for('patient.department_details', department_id=doctor.department_id) if doctor.department_id else url_for('patient.departments') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Go Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">{{ doctor.qualifications or 'N/A' }}</h5>
+                    <p class="card-text">
+                        <strong>Specialization:</strong> {{ doctor.specialization or 'N/A' }}<br>
+                        <strong>Experience:</strong> {{ doctor.experience_years }} Years Experience Overall
+                        {% if doctor.experience_years > 0 %}
+                            ({{ doctor.experience_years - 5 if doctor.experience_years > 5 else doctor.experience_years }} years as specialist)
+                        {% endif %}
+                    </p>
+                    
+                    {% if doctor.bio %}
+                    <div class="mt-3">
+                        <h6>Description</h6>
+                        <p>{{ doctor.bio }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if doctor.contact_number %}
+                    <div class="mt-3">
+                        <strong>Contact:</strong> {{ doctor.contact_number }}
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-4 d-flex gap-2">
+                        <a href="{{ url_for('patient.doctor_availability', doctor_id=doctor.id) }}" class="btn btn-primary">
+                            <i class="bi bi-calendar-check"></i> Check Availability
+                        </a>
+                        <a href="{{ url_for('patient.department_details', department_id=doctor.department_id) if doctor.department_id else url_for('patient.departments') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Go Back
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

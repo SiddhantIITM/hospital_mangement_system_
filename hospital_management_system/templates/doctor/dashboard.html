@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">
+                <i class="bi bi-person-badge"></i> Welcome Dr. {{ doctor.fullname }}
+            </h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Upcoming Appointments -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">Upcoming Appointments</div>
+                <div class="card-body">
+                    {% if upcoming_appointments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Sr No.</th>
+                                        <th>Patient Name</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Patient History</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appointment in upcoming_appointments %}
+                                    <tr>
+                                        <td>{{ appointment.id }}</td>
+                                        <td>{{ appointment.patient.fullname }}</td>
+                                        <td>{{ appointment.appointment_date.strftime('%d/%m/%Y') }}</td>
+                                        <td>{{ appointment.appointment_time.strftime('%I:%M %p') }}</td>
+                                        <td>
+                                            <a href="{{ url_for('doctor.view_patient_history', patient_id=appointment.patient.id) }}" class="btn btn-sm btn-outline-info">
+                                                <i class="bi bi-clock-history"></i> View History
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('doctor.update_appointment', appointment_id=appointment.id) }}" class="btn btn-sm btn-outline-primary btn-action">
+                                                <i class="bi bi-pencil"></i> Update
+                                            </a>
+                                            <form method="POST" action="{{ url_for('doctor.complete_appointment', appointment_id=appointment.id) }}" class="d-inline" onsubmit="return confirm('Mark this appointment as completed?')">
+                                                <button type="submit" class="btn btn-sm btn-outline-success btn-action">
+                                                    <i class="bi bi-check-circle"></i> Mark as Complete
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ url_for('doctor.cancel_appointment', appointment_id=appointment.id) }}" class="d-inline" onsubmit="return confirm('Cancel this appointment?')">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger btn-action">
+                                                    <i class="bi bi-x-circle"></i> Cancel
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No upcoming appointments.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Assigned Patients -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">Assigned Patients</div>
+                <div class="card-body">
+                    {% if assigned_patients %}
+                        <div class="list-group">
+                            {% for patient in assigned_patients %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-0">{{ patient.fullname }}</h6>
+                                        <small class="text-muted">{{ patient.contact_number or 'No contact' }}</small>
+                                    </div>
+                                    <a href="{{ url_for('doctor.view_patient_history', patient_id=patient.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No assigned patients yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-body text-center">
+                    <a href="{{ url_for('doctor.availability') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-calendar-check"></i> Provide Availability
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

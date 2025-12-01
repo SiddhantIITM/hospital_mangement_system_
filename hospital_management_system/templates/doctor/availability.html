@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Provide Availability - HMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">Provide Availability</h1>
+            <p class="text-muted">7 days availability to be provided. Time schedule can be fixed time slots for morning and evening each.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Availability for Next 7 Days</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('doctor.availability') }}">
+                        <div class="table-responsive">
+                            <table class="table availability-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Morning Slot</th>
+                                        <th>Evening Slot</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for date in week_dates %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ date.strftime('%d/%m/%Y') }}</strong><br>
+                                            <small class="text-muted">{{ date.strftime('%A') }}</small>
+                                        </td>
+                                        <td>
+                                            {% set avail = availabilities.get(date) %}
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <label class="form-label small">Start</label>
+                                                    <input type="time" class="form-control form-control-sm" 
+                                                           name="morning_start_{{ loop.index0 }}" 
+                                                           value="{% if avail and avail.morning_start %}{{ avail.morning_start.strftime('%H:%M') }}{% else %}08:00{% endif %}">
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label small">End</label>
+                                                    <input type="time" class="form-control form-control-sm" 
+                                                           name="morning_end_{{ loop.index0 }}" 
+                                                           value="{% if avail and avail.morning_end %}{{ avail.morning_end.strftime('%H:%M') }}{% else %}12:00{% endif %}">
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <label class="form-label small">Start</label>
+                                                    <input type="time" class="form-control form-control-sm" 
+                                                           name="evening_start_{{ loop.index0 }}" 
+                                                           value="{% if avail and avail.evening_start %}{{ avail.evening_start.strftime('%H:%M') }}{% else %}16:00{% endif %}">
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label small">End</label>
+                                                    <input type="time" class="form-control form-control-sm" 
+                                                           name="evening_end_{{ loop.index0 }}" 
+                                                           value="{% if avail and avail.evening_end %}{{ avail.evening_end.strftime('%H:%M') }}{% else %}21:00{% endif %}">
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-save"></i> Save Availability
+                            </button>
+                            <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

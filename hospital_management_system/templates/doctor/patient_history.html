@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Patient History - HMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4>Patient Name: {{ patient.fullname }}, Doctors' Name: Dr. {{ doctor.fullname }}, Department: {{ doctor.department.name if doctor.department else doctor.specialization }}</h4>
+            <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Patient History</h5>
+                </div>
+                <div class="card-body">
+                    {% if appointments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Visit No.</th>
+                                        <th>Visit Type</th>
+                                        <th>Tests Done</th>
+                                        <th>Diagnosis</th>
+                                        <th>Prescription</th>
+                                        <th>Medicines</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appointment in appointments %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ appointment.treatment.visit_type if appointment.treatment and appointment.treatment.visit_type else 'N/A' }}</td>
+                                        <td>{{ appointment.treatment.tests_done if appointment.treatment and appointment.treatment.tests_done else 'N/A' }}</td>
+                                        <td>{{ appointment.treatment.diagnosis if appointment.treatment and appointment.treatment.diagnosis else 'N/A' }}</td>
+                                        <td>{{ appointment.treatment.prescription if appointment.treatment and appointment.treatment.prescription else 'N/A' }}</td>
+                                        <td>
+                                            {% if appointment.treatment and appointment.treatment.medicines %}
+                                                {% for medicine in appointment.treatment.medicines.split('\n') %}
+                                                    {% if medicine.strip() %}
+                                                        <div class="medicine-item">{{ medicine.strip() }}</div>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% else %}
+                                                N/A
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ appointment.appointment_date.strftime('%d/%m/%Y') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No history available for this patient.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

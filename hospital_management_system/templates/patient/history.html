@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}My History - HMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">My Treatment History</h1>
+        </div>
+    </div>
+
+    {% if appointments %}
+        {% for appointment in appointments %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            Patient Name: {{ patient.fullname }}, 
+                            Doctors' Name: Dr. {{ appointment.doctor.fullname }}, 
+                            Department: {{ appointment.doctor.department.name if appointment.doctor.department else appointment.doctor.specialization }}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if appointment.treatment %}
+                            <div class="table-responsive">
+                                <table class="table table-hover history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Visit No.</th>
+                                            <th>Visit Type</th>
+                                            <th>Tests Done</th>
+                                            <th>Diagnosis</th>
+                                            <th>Prescription</th>
+                                            <th>Medicines</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ loop.index }}</td>
+                                            <td>{{ appointment.treatment.visit_type if appointment.treatment.visit_type else 'N/A' }}</td>
+                                            <td>{{ appointment.treatment.tests_done if appointment.treatment.tests_done else 'N/A' }}</td>
+                                            <td>{{ appointment.treatment.diagnosis if appointment.treatment.diagnosis else 'N/A' }}</td>
+                                            <td>{{ appointment.treatment.prescription if appointment.treatment.prescription else 'N/A' }}</td>
+                                            <td>
+                                                {% if appointment.treatment.medicines %}
+                                                    {% for medicine in appointment.treatment.medicines.split('\n') %}
+                                                        {% if medicine.strip() %}
+                                                            <div class="medicine-item">{{ medicine.strip() }}</div>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                {% else %}
+                                                    N/A
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ appointment.appointment_date.strftime('%d/%m/%Y') }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No treatment details available for this appointment.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No treatment history available.
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

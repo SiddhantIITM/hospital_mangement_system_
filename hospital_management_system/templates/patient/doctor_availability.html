@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Dr. {{ doctor.fullname }} - Availability - HMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">Dr. {{ doctor.fullname }} - Availability</h1>
+            <a href="{{ url_for('patient.doctor_details', doctor_id=doctor.id) }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Go Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Available Time Slots (Next 7 Days)</h5>
+                </div>
+                <div class="card-body">
+                    {% if availabilities %}
+                        <form method="POST" action="{{ url_for('patient.book_appointment') }}" id="booking-form">
+                            <input type="hidden" name="doctor_id" value="{{ doctor.id }}">
+                            <input type="hidden" name="appointment_date" id="selected-date">
+                            <input type="hidden" name="appointment_time" id="selected-time">
+                            <input type="hidden" name="visit_type" value="In-person">
+
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Morning Slot</th>
+                                            <th>Evening Slot</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for date in week_dates %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ date.strftime('%d/%m/%Y') }}</strong><br>
+                                                <small class="text-muted">{{ date.strftime('%A') }}</small>
+                                            </td>
+                                            <td>
+                                                {% set avail = availabilities.get(date) %}
+                                                {% if avail and avail.morning_start and avail.morning_end %}
+                                                    {% set morning_start_str = avail.morning_start.strftime('%H:%M') %}
+                                                    {% set morning_end_str = avail.morning_end.strftime('%H:%M') %}
+                                                    {% set booked_times = booked_slots.get(date, []) %}
+                                                    
+                                                    <div class="d-flex flex-wrap gap-2">
+                                                        {% if morning_start_str not in booked_times %}
+                                                        <button type="button" class="btn btn-sm availability-slot" 
+                                                                data-date="{{ date.strftime('%Y-%m-%d') }}" 
+                                                                data-time="{{ morning_start_str }}"
+                                                                onclick="selectSlot(this, '{{ date.strftime('%Y-%m-%d') }}', '{{ morning_start_str }}')">
+                                                            {{ morning_start_str }} - {{ morning_end_str }}
+                                                        </button>
+                                                        {% else %}
+                                                        <span class="availability-slot booked">{{ morning_start_str }} - {{ morning_end_str }} (Booked)</span>
+                                                        {% endif %}
+                                                    </div>
+                                                {% else %}
+                                                    <span class="text-muted">Not available</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% set avail = availabilities.get(date) %}
+                                                {% if avail and avail.evening_start and avail.evening_end %}
+                                                    {% set evening_start_str = avail.evening_start.strftime('%H:%M') %}
+                                                    {% set evening_end_str = avail.evening_end.strftime('%H:%M') %}
+                                                    {% set booked_times = booked_slots.get(date, []) %}
+                                                    
+                                                    <div class="d-flex flex-wrap gap-2">
+                                                        {% if evening_start_str not in booked_times %}
+                                                        <button type="button" class="btn btn-sm availability-slot" 
+                                                                data-date="{{ date.strftime('%Y-%m-%d') }}" 
+                                                                data-time="{{ evening_start_str }}"
+                                                                onclick="selectSlot(this, '{{ date.strftime('%Y-%m-%d') }}', '{{ evening_start_str }}')">
+                                                            {{ evening_start_str }} - {{ evening_end_str }}
+                                                        </button>
+                                                        {% else %}
+                                                        <span class="availability-slot booked">{{ evening_start_str }} - {{ evening_end_str }} (Booked)</span>
+                                                        {% endif %}
+                                                    </div>
+                                                {% else %}
+                                                    <span class="text-muted">Not available</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-4 text-center">
+                                <button type="submit" class="btn btn-primary btn-lg" id="book-btn" disabled>
+                                    <i class="bi bi-calendar-plus"></i> Book Appointment
+                                </button>
+                                <p class="text-muted mt-2" id="selected-info"></p>
+                            </div>
+                        </form>
+                    {% else %}
+                        <p class="text-muted">Doctor has not set availability yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedSlot = null;
+
+    function selectSlot(button, date, time) {
+        // Remove previous selection
+        if (selectedSlot) {
+            selectedSlot.classList.remove('selected');
+        }
+
+        // Add selection to current button
+        button.classList.add('selected');
+        selectedSlot = button;
+
+        // Update form fields
+        document.getElementById('selected-date').value = date;
+        document.getElementById('selected-time').value = time;
+
+        // Enable book button
+        document.getElementById('book-btn').disabled = false;
+        document.getElementById('selected-info').textContent = 
+            `Selected: ${date} at ${time}`;
+    }
+
+</script>
+{% endblock %}
+
